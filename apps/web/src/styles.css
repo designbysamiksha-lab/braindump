@@ -30,13 +30,19 @@ img { display: block; max-width: 100%; }
 /* ── Layout ─────────────────────────────────────────── */
 .shell { display: flex; min-height: 100vh; }
 .side {
-  width: 240px; flex-shrink: 0; border-right: 2px solid var(--ink);
+  width: 240px; flex-shrink: 0; background: var(--ink); color: var(--ground);
   padding: 28px 20px; display: flex; flex-direction: column; gap: 6px;
   position: sticky; top: 0; height: 100vh;
 }
-.side .brand { font-weight: 800; font-size: 22px; display: flex; align-items: center; gap: 10px; margin-bottom: 18px; text-decoration: none; }
-.side a.navlink { text-decoration: none; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 10px; border-radius: 10px; font-weight: 600; color: var(--muted); }
-.side a.navlink.active { color: var(--ink); background: var(--tint); font-weight: 800; }
+/* inside the blue sidebar the paper and ink swap places, so icon details flip too */
+.side svg { --ground: var(--ink); }
+.side a.navlink.active svg { --ground: #F5EFE3; }
+.side .brand { font-weight: 800; font-size: 22px; display: flex; align-items: center; gap: 10px; margin-bottom: 18px; text-decoration: none; color: var(--ground); }
+.side a.navlink { text-decoration: none; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 10px; border-radius: 10px; font-weight: 600; color: rgba(245, 239, 227, 0.78); }
+.side a.navlink:hover { color: var(--ground); background: rgba(245, 239, 227, 0.1); }
+.side a.navlink.active { color: var(--ink); background: var(--ground); font-weight: 800; }
+.side .btn { background: var(--ground); color: var(--ink); border-color: var(--ground); }
+.side .btn.ticket::before, .side .btn.ticket::after { background: var(--ink); }
 .main { flex: 1; min-width: 0; padding: 32px 40px 120px; }
 .page { max-width: 1080px; margin: 0 auto; }
 .page.narrow { max-width: 560px; }
@@ -141,7 +147,9 @@ h2 { font-size: 18px; font-weight: 800; margin: 0; }
 .surface.box { border-top-width: 6px; }
 .surface.cork { border-width: 6px; border-radius: 10px; background-color: var(--tint); background-image: radial-gradient(rgba(0,0,0,0.12) 1.4px, transparent 1.6px); background-size: 14px 14px; }
 .surface-inner { position: relative; }
-.placed { position: absolute; cursor: grab; touch-action: none; user-select: none; }
+.placed { position: absolute; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+/* photos inside a keepsake must not start the browser's own image drag */
+.placed img, .placed svg { pointer-events: none; -webkit-user-drag: none; user-select: none; }
 .placed:active { cursor: grabbing; }
 .pin { position: absolute; left: 50%; top: -10px; margin-left: -10px; width: 20px; height: 20px; border-radius: 50%; background: var(--ink); border: 2px solid var(--ink); box-shadow: inset 4px 4px 0 -1px rgba(255,255,255,0.6); z-index: 2; }
 
@@ -189,3 +197,18 @@ h2 { font-size: 18px; font-weight: 800; margin: 0; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* "randomize" speech bubble on the cat */
+.cat-wrap { position: relative; display: inline-flex; }
+.cat-bubble {
+  position: absolute; right: 54px; top: 2px; white-space: nowrap; pointer-events: none;
+  background: var(--card); color: var(--ink); border: 2px solid var(--ink); border-radius: 14px;
+  padding: 4px 10px; font-family: var(--hand); font-size: 17px;
+  opacity: 0; transform: translateX(6px) scale(0.9); transform-origin: right center; transition: opacity 160ms, transform 160ms;
+}
+.cat-bubble::after {
+  content: ''; position: absolute; right: -8px; top: 50%; margin-top: -6px; width: 10px; height: 10px;
+  background: var(--card); border-right: 2px solid var(--ink); border-top: 2px solid var(--ink); transform: rotate(45deg);
+}
+.cat-wrap:hover .cat-bubble, .cat-wrap:focus-within .cat-bubble { opacity: 1; transform: none; }
+@media (hover: none) { .cat-bubble { display: none; } }

@@ -94,11 +94,12 @@ export function KeepsakeCard({ k, urls = {}, width, style }: { k: Card; urls?: R
   switch (k.format) {
     case 'polaroid':
       return wrap(
-        <View style={[box, { padding: 8, paddingBottom: 34 }]}>
+        <View style={[box, { padding: 8, paddingBottom: 10, gap: 6 }]}>
           <View style={{ aspectRatio: 1, borderWidth: 2, borderColor: ink.hex, backgroundColor: ink.tint, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
             {photo ? <Image source={{ uri: photo }} style={{ width: '100%', height: '100%' }} accessibilityLabel={k.title} /> : <Icon name="photo" size={34} />}
           </View>
-          <Text style={[t(17, F.hand), { position: 'absolute', left: 10, bottom: 6 }]}>{k.title}</Text>
+          {/* caption under the photo; the frame grows with longer captions */}
+          <Text style={[t(17, F.hand), { lineHeight: 20, minHeight: 20, paddingHorizontal: 2 }]}>{k.title}</Text>
           <View style={{ position: 'absolute', top: -10, alignSelf: 'center', width: 70, height: 20, backgroundColor: ink.tape, transform: [{ rotate: '-4deg' }] }} />
         </View>,
         170,

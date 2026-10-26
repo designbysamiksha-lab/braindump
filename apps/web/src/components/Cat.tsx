@@ -12,6 +12,7 @@ export function Cat({ banks }: { banks: Record<string, { name: string; ink: stri
   const [phase, setPhase] = useState<'idle' | 'peek' | 'pop'>('idle');
   const [mem, setMem] = useState<Keepsake | null>(null);
   const [empty, setEmpty] = useState(false);
+  const [hover, setHover] = useState(false);
   const timer = useRef<number | undefined>(undefined);
   const urls = useSignedUrls(mem?.photo_paths ?? []);
 
@@ -36,9 +37,11 @@ export function Cat({ banks }: { banks: Record<string, { name: string; ink: stri
 
   return (
     <>
-      <button type="button" onClick={tap} aria-label="Tap the cat for a surprise memory" className="iconbtn" style={{ width: 60, height: 60 }}>
+      <span className="cat-wrap" onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
+      <span className="cat-bubble" aria-hidden>randomize!</span>
+      <button type="button" onClick={tap} aria-label="Randomize: tap the cat for a surprise memory" className="iconbtn" style={{ width: 60, height: 60 }}>
         <svg viewBox={CAT.viewBox} width={52} height={46} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" style={{ overflow: 'visible' }} aria-hidden>
-          <g className="cat-head" style={{ transform: `translateY(${headY}px)` }}>
+          <g className="cat-head" style={{ transform: `translateY(${phase === 'idle' && hover ? 4 : headY}px)` }}>
             <Shapes shapes={CAT.head} />
           </g>
           <Shapes shapes={CAT.box} />
@@ -48,6 +51,7 @@ export function Cat({ banks }: { banks: Record<string, { name: string; ink: stri
           <Shapes shapes={CAT.heart} />
         </svg>
       </button>
+      </span>
 
       {phase === 'pop' && (
         <div className="backdrop" style={{ alignItems: 'flex-start', paddingTop: '14vh' }} onClick={() => setPhase('idle')}>

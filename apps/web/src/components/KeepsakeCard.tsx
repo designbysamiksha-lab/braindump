@@ -109,11 +109,12 @@ export function KeepsakeCard({ k, urls = {}, width, style }: KeepsakeCardProps) 
   switch (k.format) {
     case 'polaroid':
       return wrap(
-        <div style={{ ...base, padding: '8px 8px 36px' }}>
+        <div style={{ ...base, padding: '8px 8px 10px', display: 'flex', flexDirection: 'column', gap: 6 }}>
           <div style={{ aspectRatio: '1 / 1', border: '2px solid var(--ink)', background: 'var(--tint)', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            {photo ? <img src={photo} alt={k.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} crossOrigin="anonymous" /> : <Icon name="photo" size={36} />}
+            {photo ? <img src={photo} alt={k.title} draggable={false} style={{ width: '100%', height: '100%', objectFit: 'cover' }} crossOrigin="anonymous" /> : <Icon name="photo" size={36} />}
           </div>
-          <span className="hand" style={{ position: 'absolute', left: 10, bottom: 6, fontSize: 17 }}>{k.title}</span>
+          {/* the caption sits under the photo and the frame grows with it, like writing on a real polaroid */}
+          <span className="hand" style={{ fontSize: 17, lineHeight: 1.15, minHeight: 20, padding: '0 2px', overflowWrap: 'anywhere' }}>{k.title}</span>
           <span className="tape" />
         </div>,
         180,
@@ -125,7 +126,7 @@ export function KeepsakeCard({ k, urls = {}, width, style }: KeepsakeCardProps) 
           <div className="row between" style={{ alignItems: 'flex-start' }}>
             <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: 1.5 }}>POSTCARD · {kicker}</span>
             <span style={{ width: 30, height: 34, border: '2px dashed var(--ink)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', flexShrink: 0 }}>
-              {photo ? <img src={photo} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} crossOrigin="anonymous" /> : <Icon name="photo" size={18} />}
+              {photo ? <img src={photo} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'cover' }} crossOrigin="anonymous" /> : <Icon name="photo" size={18} />}
             </span>
           </div>
           <span className="hand" style={{ fontSize: 19 }}>{k.note || k.title}</span>
