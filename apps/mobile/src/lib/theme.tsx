@@ -7,6 +7,8 @@ export const F = {
   bold: 'BricolageGrotesque_800ExtraBold',
   hand: 'GochiHand_400Regular',
   mono: 'SpaceMono_400Regular',
+  monoBold: 'SpaceMono_700Bold',
+  serif: 'DMSerifDisplay_400Regular',
 };
 
 export const C = paper;

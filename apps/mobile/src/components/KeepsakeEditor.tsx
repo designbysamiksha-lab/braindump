@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
-import { Image, Pressable, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Animated, Image, Pressable, Text, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import {
   ERAS,
+  eraInfo,
   FORMATS,
   KIND_LABEL,
   MEMORY_PROMPTS,
@@ -138,6 +139,7 @@ export function KeepsakeEditor({ bankId, keepsakeId }: { bankId?: string; keepsa
                 <Pill key={e.key} label={e.label} on={draft.era === e.key} onPress={() => set({ era: e.key })} />
               ))}
             </View>
+            <EraPreview draft={draft} preview={preview} urls={previewUrls} />
             <Btn title="Design it" onPress={() => setStep(2)} />
           </>
         )}
@@ -219,6 +221,35 @@ export function KeepsakeEditor({ bankId, keepsakeId }: { bankId?: string; keepsa
         )}
       </Screen>
     </InkProvider>
+  );
+}
+
+/** Shows what the chosen era looks like, with sample words until they type their own. */
+function EraPreview({ draft, preview, urls }: { draft: KeepsakeDraft; preview: React.ComponentProps<typeof KeepsakeCard>['k']; urls: Record<string, string> }) {
+  const ink = useInk();
+  const fade = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    fade.setValue(0);
+    Animated.timing(fade, { toValue: 1, duration: 220, useNativeDriver: true }).start();
+  }, [draft.era, draft.format, fade]);
+  const info = eraInfo(draft.era);
+  const sample = {
+    ...preview,
+    title: draft.title || 'Rainy Sunday film night',
+    kicker: draft.kicker || 'The couch cinema',
+    detail: draft.detail || 'Seat: our couch',
+    note: draft.note || 'you fell asleep before the twist',
+  };
+  return (
+    <View style={{ borderWidth: 2, borderStyle: 'dashed', borderColor: ink.hex, borderRadius: 14, padding: 14, alignItems: 'center', gap: 10, backgroundColor: C.card }} accessibilityLiveRegion="polite">
+      <Animated.View style={{ opacity: fade, transform: [{ rotate: '-1.5deg' }] }}>
+        <KeepsakeCard k={sample} urls={urls} />
+      </Animated.View>
+      <T v="small" style={{ textAlign: 'center' }}>
+        <Text style={{ fontFamily: F.bold }}>{info.label}: </Text>
+        {info.blurb.split(': ')[1] ?? info.blurb}
+      </T>
+    </View>
   );
 }
 

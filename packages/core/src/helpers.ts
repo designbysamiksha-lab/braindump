@@ -36,11 +36,31 @@ export function formatInfo(f: KeepsakeFormat): FormatInfo {
 }
 
 export const ERAS = [
-  { key: 'cinema', label: '1920s cinema' },
-  { key: 'concert', label: '70s concert' },
-  { key: 'rail', label: 'Retro rail' },
-  { key: 'modern', label: 'Clean modern' },
+  { key: 'cinema', label: '1920s cinema', blurb: 'Old picture house: serif letters, a framed border and little stars.' },
+  { key: 'concert', label: '70s concert', blurb: 'Loud and groovy: slanted letters and a striped band.' },
+  { key: 'rail', label: 'Retro rail', blurb: 'Station clerk vibes: typewriter letters and punched holes.' },
+  { key: 'modern', label: 'Clean modern', blurb: 'Quiet and simple: soft corners and lots of breathing room.' },
 ] as const;
+
+export type EraKey = (typeof ERAS)[number]['key'];
+
+export function eraInfo(key: string | null | undefined) {
+  return ERAS.find((e) => e.key === key) ?? ERAS[0];
+}
+
+/** How the small top line reads in each era. */
+export function eraKicker(era: string | null | undefined, text: string): string {
+  switch (era) {
+    case 'cinema':
+      return `★ ${text} ★`;
+    case 'concert':
+      return `LIVE · ${text}`;
+    case 'modern':
+      return text.toLowerCase();
+    default:
+      return text;
+  }
+}
 
 /** How long the author can still edit a keepsake (the server enforces the same rule). */
 export function editWindow(createdAt: string, now = Date.now()) {

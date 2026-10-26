@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { isSealedCapsule, stubDate, type Keepsake } from '@memory-bank/core';
+import { eraKicker, isSealedCapsule, stubDate, type Keepsake } from '@memory-bank/core';
 import { Icon, Stamp } from './Doodle';
 
 const PAPER: Record<string, string> = { cream: 'var(--ground)', tinted: 'var(--tint)', white: '#ffffff' };
@@ -15,10 +15,57 @@ function wearStyle(wear: number): CSSProperties {
   };
 }
 
+interface EraLook {
+  big: CSSProperties;
+  box: CSSProperties;
+  stub: 'dashed' | 'dotted' | 'none';
+  decor: React.ReactNode;
+  align: 'flex-start' | 'center';
+}
+
+/** Each era changes letters, frame and a small decoration. */
+function eraLook(era: string): EraLook {
+  switch (era) {
+    case 'concert':
+      return {
+        big: { fontWeight: 800, fontStyle: 'italic', transform: 'skewX(-10deg)', display: 'inline-block', letterSpacing: -0.5 },
+        box: { borderRadius: 10, overflow: 'hidden', paddingTop: 6 },
+        stub: 'dashed',
+        align: 'flex-start',
+        decor: <span aria-hidden style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 7, backgroundImage: 'repeating-linear-gradient(90deg, var(--ink) 0 12px, var(--tint) 12px 24px)' }} />,
+      };
+    case 'rail':
+      return {
+        big: { fontFamily: 'var(--mono)', fontWeight: 700, fontSize: 22, letterSpacing: 1 },
+        box: { borderRadius: 0, paddingBottom: 10 },
+        stub: 'dotted',
+        align: 'flex-start',
+        decor: (
+          <span aria-hidden style={{ position: 'absolute', left: 12, bottom: 4, display: 'flex', gap: 7 }}>
+            {Array.from({ length: 7 }, (_, i) => (
+              <i key={i} style={{ width: 5, height: 5, borderRadius: '50%', background: 'var(--ink)', opacity: i % 3 === 1 ? 1 : 0.35 }} />
+            ))}
+          </span>
+        ),
+      };
+    case 'modern':
+      return { big: { fontWeight: 600, letterSpacing: -0.8 }, box: { borderRadius: 14 }, stub: 'none', align: 'flex-start', decor: null };
+    case 'cinema':
+    default:
+      return {
+        big: { fontFamily: "'DM Serif Display', Georgia, serif", fontWeight: 400, letterSpacing: 0.5 },
+        box: { borderRadius: 2, outline: '2px solid var(--ink)', outlineOffset: -7 },
+        stub: 'dashed',
+        align: 'center',
+        decor: null,
+      };
+  }
+}
+
 export interface KeepsakeCardProps {
   k: Pick<
     Keepsake,
-    'id' | 'format' | 'title' | 'kicker' | 'big_text' | 'detail' | 'happened_on' | 'note' | 'paper' | 'wear' | 'stamp' | 'photo_paths' | 'opens_on' | 'faded'
+    'id' | 'format' | 'era' | 'title' | 'kicker' | 'big_text' | 'detail' | 'happened_on' | 'note' | 'paper' | 'wear' | 'stamp' | 'photo_paths' | 'opens_on' | 'faded'
   >;
   urls?: Record<string, string>;
   width?: number;
@@ -31,7 +78,8 @@ export function KeepsakeCard({ k, urls = {}, width, style }: KeepsakeCardProps) 
   const base: CSSProperties = { background: paper, border: '2px solid var(--ink)', color: 'var(--ink)', position: 'relative', ...wearStyle(k.wear) };
   const photo = k.photo_paths[0] ? urls[k.photo_paths[0]] : undefined;
   const date = stubDate(k.happened_on);
-  const kicker = (k.kicker || k.title).toUpperCase();
+  const look = eraLook(k.era);
+  const kicker = eraKicker(k.era, (k.kicker || k.title).toUpperCase());
   const stamp = k.stamp ? (
     <span style={{ position: 'absolute', right: 8, bottom: 8 }}>
       <Stamp name={k.stamp} size={32} />
@@ -72,7 +120,8 @@ export function KeepsakeCard({ k, urls = {}, width, style }: KeepsakeCardProps) 
       );
     case 'postcard':
       return wrap(
-        <div style={{ ...base, borderRadius: 4, padding: 12, display: 'flex', flexDirection: 'column', gap: 6, minHeight: 120 }}>
+        <div style={{ ...base, borderRadius: 4, padding: 12, display: 'flex', flexDirection: 'column', gap: 6, minHeight: 120, ...look.box }}>
+          {look.decor}
           <div className="row between" style={{ alignItems: 'flex-start' }}>
             <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: 1.5 }}>POSTCARD · {kicker}</span>
             <span style={{ width: 30, height: 34, border: '2px dashed var(--ink)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', flexShrink: 0 }}>
@@ -87,9 +136,12 @@ export function KeepsakeCard({ k, urls = {}, width, style }: KeepsakeCardProps) 
       );
     case 'boarding_pass':
       return wrap(
-        <div style={{ ...base, borderRadius: 6, overflow: 'hidden' }}>
+        <div style={{ ...base, borderRadius: 6, overflow: 'hidden', ...look.box, paddingTop: 0 }}>
           <div style={{ background: 'var(--ink)', color: 'var(--ground)', padding: '6px 10px', fontSize: 10, fontWeight: 800, letterSpacing: 1.5 }}>BOARDING PASS · {kicker}</div>
-          <div style={{ padding: '8px 10px 2px', fontSize: 26, fontWeight: 800, display: 'flex', alignItems: 'center', gap: 8 }}>{k.big_text || 'HERE → THERE'}</div>
+          <div style={{ padding: '8px 10px 2px', fontSize: 26, fontWeight: 800 }}>
+            <span style={look.big}>{k.big_text || 'HERE → THERE'}</span>
+          </div>
+          {k.era === 'rail' && look.decor}
           <div className="mono muted" style={{ padding: '0 10px 10px', fontSize: 11 }}>{[date, k.detail].filter(Boolean).join(' · ').toUpperCase()}</div>
           {stamp}
         </div>,
@@ -100,7 +152,7 @@ export function KeepsakeCard({ k, urls = {}, width, style }: KeepsakeCardProps) 
         <div style={{ ...base, borderRadius: 26, display: 'flex', alignItems: 'center', gap: 10, padding: '8px 16px', minHeight: 54 }}>
           <span style={{ width: 22, height: 22, borderRadius: '50%', background: 'var(--ink)', flexShrink: 0 }} />
           <span style={{ display: 'flex', flexDirection: 'column' }}>
-            <span style={{ fontSize: 16, fontWeight: 800, lineHeight: 1 }}>{k.big_text || 'ALL ACCESS'}</span>
+            <span style={{ fontWeight: 800, lineHeight: 1, ...look.big, fontSize: 16 }}>{k.big_text || 'ALL ACCESS'}</span>
             <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: 1.2 }}>{kicker} · {date}</span>
           </span>
         </div>,
@@ -110,15 +162,18 @@ export function KeepsakeCard({ k, urls = {}, width, style }: KeepsakeCardProps) 
     case 'ticket':
     default:
       return wrap(
-        <div style={{ ...base, borderRadius: 6, display: 'flex', minHeight: 104 }}>
-          <div style={{ flex: 1, minWidth: 0, padding: '10px 12px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 2 }}>
-            <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: 1.5, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{kicker}</span>
-            <span style={{ fontSize: 28, fontWeight: 800, lineHeight: 1 }}>{k.big_text || 'ADMIT ONE'}</span>
+        <div style={{ ...base, borderRadius: 6, display: 'flex', minHeight: 104, ...look.box }}>
+          {look.decor}
+          <div style={{ flex: 1, minWidth: 0, padding: '10px 12px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', alignItems: look.align, textAlign: look.align === 'center' ? 'center' : 'left', gap: 2 }}>
+            <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: 1.5, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '100%' }}>{kicker}</span>
+            <span style={{ fontSize: 28, fontWeight: 800, lineHeight: 1, ...look.big }}>{k.big_text || 'ADMIT ONE'}</span>
             <span className="mono muted" style={{ fontSize: 11 }}>{[date, k.detail].filter(Boolean).join(' · ').toUpperCase()}</span>
           </div>
-          <div style={{ width: 40, borderLeft: '2px dashed var(--ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
-            <span className="mono" style={{ fontSize: 10, transform: 'rotate(-90deg)', whiteSpace: 'nowrap' }}>No. {k.id.slice(0, 4).toUpperCase()}</span>
-          </div>
+          {look.stub !== 'none' && (
+            <div style={{ width: 40, borderLeft: `2px ${look.stub} var(--ink)`, display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
+              <span className="mono" style={{ fontSize: 10, transform: 'rotate(-90deg)', whiteSpace: 'nowrap' }}>No. {k.id.slice(0, 4).toUpperCase()}</span>
+            </div>
+          )}
           {stamp}
         </div>,
         270,

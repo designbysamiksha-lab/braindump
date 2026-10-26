@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ERAS,
+  eraInfo,
   FORMATS,
   KIND_LABEL,
   MEMORY_PROMPTS,
@@ -157,6 +158,17 @@ export function CreateKeepsake() {
                   {e.label}
                 </button>
               ))}
+            </div>
+            <div className="card stack" style={{ alignItems: 'center', gap: 10, background: 'var(--card)', borderStyle: 'dashed', marginTop: 6 }} aria-live="polite">
+              <KeepsakeCard
+                key={`${draft.era}-${draft.format}`}
+                k={{ ...preview, title: draft.title || 'Rainy Sunday film night', kicker: draft.kicker || 'The couch cinema', detail: draft.detail || 'Seat: our couch', note: draft.note || 'you fell asleep before the twist' }}
+                urls={previewUrls}
+                style={{ transform: 'rotate(-1.5deg)', maxWidth: '100%', animation: 'fade 220ms ease-out' }}
+              />
+              <span className="small muted" style={{ textAlign: 'center' }}>
+                <strong style={{ color: 'var(--ink)' }}>{eraInfo(draft.era).label}:</strong> {eraInfo(draft.era).blurb.split(': ')[1] ?? eraInfo(draft.era).blurb}
+              </span>
             </div>
           </div>
           <button type="button" className="btn wide" onClick={() => setStep(2)}>

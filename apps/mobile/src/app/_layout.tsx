@@ -5,7 +5,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useFonts } from 'expo-font';
 import { BricolageGrotesque_400Regular, BricolageGrotesque_600SemiBold, BricolageGrotesque_800ExtraBold } from '@expo-google-fonts/bricolage-grotesque';
 import { GochiHand_400Regular } from '@expo-google-fonts/gochi-hand';
-import { SpaceMono_400Regular } from '@expo-google-fonts/space-mono';
+import { SpaceMono_400Regular, SpaceMono_700Bold } from '@expo-google-fonts/space-mono';
+import { DMSerifDisplay_400Regular } from '@expo-google-fonts/dm-serif-display';
 import { paper } from '@memory-bank/core';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { isConfigured } from '@/lib/supabase';
@@ -36,6 +37,8 @@ export default function RootLayout() {
     BricolageGrotesque_800ExtraBold,
     GochiHand_400Regular,
     SpaceMono_400Regular,
+    SpaceMono_700Bold,
+    DMSerifDisplay_400Regular,
   });
 
   return (
