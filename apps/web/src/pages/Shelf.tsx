@@ -94,7 +94,7 @@ export function Shelf() {
         </div>
       )}
 
-      <div style={{ position: 'fixed', right: 24, bottom: 96, zIndex: 10 }}>
+      <div className="fab">
         <button type="button" className="btn ticket" onClick={() => (banks.length ? setPicking(true) : nav('/new'))}>
           + Make a keepsake
         </button>

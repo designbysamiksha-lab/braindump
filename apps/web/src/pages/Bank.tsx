@@ -73,7 +73,7 @@ export function BankPage() {
       )}
 
       {canAdd && keepsakes.length > 0 && (
-        <div style={bank.kind === 'scrapbook' ? { display: 'flex', justifyContent: 'center', paddingTop: 4 } : { position: 'fixed', right: 24, bottom: 96, zIndex: 10 }}>
+        <div style={bank.kind === 'scrapbook' ? { display: 'flex', justifyContent: 'center', paddingTop: 4 } : undefined} className={bank.kind === 'scrapbook' ? undefined : 'fab'}>
           <Link to={`/b/${bank.id}/add`} className="btn ticket">
             {bank.kind === 'corkboard' ? '+ Pin something' : bank.kind === 'scrapbook' ? '+ Add a page' : `+ Add to ${bank.name}`}
           </Link>

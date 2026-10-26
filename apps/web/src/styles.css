@@ -212,3 +212,8 @@ h2 { font-size: 18px; font-weight: 800; margin: 0; }
 }
 .cat-wrap:hover .cat-bubble, .cat-wrap:focus-within .cat-bubble { opacity: 1; transform: none; }
 @media (hover: none) { .cat-bubble { display: none; } }
+
+/* Floating "make" button: on desktop it sits on the same line as the sidebar's
+   "+ New memory bank" (both 28px from the bottom); on phones it rides above the bottom bar. */
+.fab { position: fixed; right: 28px; bottom: 28px; z-index: 10; }
+@media (max-width: 760px) { .fab { right: 20px; bottom: 96px; } }
