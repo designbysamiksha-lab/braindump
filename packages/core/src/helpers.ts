@@ -25,9 +25,11 @@ export interface FormatInfo {
 export const FORMATS: FormatInfo[] = [
   { key: 'ticket', label: 'Ticket', blurb: 'films, shows, nights in', defaultBig: 'ADMIT ONE' },
   { key: 'boarding_pass', label: 'Boarding pass', blurb: 'trips and homecomings', defaultBig: 'SEA → BOM' },
-  { key: 'postcard', label: 'Postcard', blurb: 'a note to future you', defaultBig: 'GREETINGS FROM' },
-  { key: 'polaroid', label: 'Polaroid', blurb: 'one photo, one caption', defaultBig: '' },
+  { key: 'postcard', label: 'Postcard', blurb: 'greetings from somewhere', defaultBig: 'GREETINGS FROM' },
+  { key: 'polaroid', label: 'Polaroid', blurb: 'a few photos or one video', defaultBig: '' },
   { key: 'wristband', label: 'Wristband', blurb: 'fests and theme parks', defaultBig: 'ALL ACCESS' },
+  { key: 'song', label: 'Song', blurb: 'the soundtrack of a moment', defaultBig: '' },
+  { key: 'voice', label: 'Voice note', blurb: 'a little cassette of you', defaultBig: '' },
   { key: 'time_capsule', label: 'Time capsule', blurb: 'sealed until a date', defaultBig: 'OPEN LATER' },
 ];
 
@@ -190,7 +192,34 @@ export function initials(name: string | null | undefined): string {
   return (name || '?').trim().charAt(0).toUpperCase() || '?';
 }
 
-/** Only polaroids and postcards show a photo on the front, so every other photo belongs on the back. */
-export function backPhotos(k: { format: string; photo_paths: string[] }): string[] {
-  return k.format === 'polaroid' || k.format === 'postcard' ? k.photo_paths.slice(1) : k.photo_paths;
+/** The back of every keepsake holds one short quote. */
+export const QUOTE_MAX = 200;
+
+/** A polaroid holds a small stack of photos, or one video. */
+export const POLAROID_MAX_PHOTOS = 4;
+
+export function isVideoPath(path: string): boolean {
+  return /\.(mp4|mov|webm|m4v|3gp)$/i.test(path);
+}
+
+/**
+ * Photos only live on polaroids now. Keepsakes made before that change may still
+ * carry photos, so we keep showing them under the card instead of losing them.
+ */
+export function legacyPhotos(k: { format: string; photo_paths: string[] }): string[] {
+  return k.format === 'polaroid' ? [] : k.photo_paths;
+}
+
+/** Fields each format uses on its front, so the editor only asks for what shows. */
+export function formatFields(f: KeepsakeFormat) {
+  const stub = f === 'ticket' || f === 'boarding_pass' || f === 'wristband' || f === 'time_capsule';
+  return {
+    bigText: stub || f === 'postcard',
+    kicker: stub || f === 'postcard',
+    detail: stub,
+    stamp: stub || f === 'postcard',
+    media: f === 'polaroid',
+    song: f === 'song',
+    voice: f === 'voice',
+  };
 }

@@ -1,7 +1,7 @@
 export type BankKind = 'shoebox' | 'corkboard' | 'scrapbook';
 export type MemberRole = 'admin' | 'member';
 export type MemberStatus = 'active' | 'left';
-export type KeepsakeFormat = 'ticket' | 'boarding_pass' | 'postcard' | 'polaroid' | 'wristband' | 'time_capsule';
+export type KeepsakeFormat = 'ticket' | 'boarding_pass' | 'postcard' | 'polaroid' | 'wristband' | 'time_capsule' | 'song' | 'voice';
 export type Paper = 'cream' | 'tinted' | 'white';
 export type LayerKind = 'voice' | 'note' | 'photo' | 'stamp';
 
@@ -94,3 +94,27 @@ export interface NewBankInput {
   cover: string;
   is_personal: boolean;
 }
+
+export type StickerKind = 'doodle' | 'image';
+
+export interface Sticker {
+  id: string;
+  bank_id: string;
+  author_id: string | null;
+  kind: StickerKind;
+  /** sticker sheet key for doodles */
+  name: string;
+  /** ink key */
+  color: string;
+  /** uploaded photo or illustration */
+  media_path: string | null;
+  /** scrapbook only: the keepsake that starts the page */
+  page_key: string | null;
+  x: number;
+  y: number;
+  rotation: number;
+  scale: number;
+  created_at: string;
+}
+
+export type NewSticker = Pick<Sticker, 'bank_id' | 'kind' | 'name' | 'color' | 'media_path' | 'page_key' | 'x' | 'y' | 'rotation' | 'scale'>;

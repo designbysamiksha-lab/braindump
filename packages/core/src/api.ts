@@ -10,6 +10,8 @@ import type {
   NewBankInput,
   Profile,
   ShelfBank,
+  Sticker,
+  NewSticker,
 } from './types';
 import { isSealedCapsule } from './helpers';
 
@@ -251,4 +253,23 @@ export function mediaPathsOf(k: Keepsake, layers: Layer[] = []): string[] {
     ...(k.voice_path ? [k.voice_path] : []),
     ...layers.map((l) => l.media_path).filter((p): p is string => !!p),
   ];
+}
+
+// ─── Stickers ───────────────────────────────────────────────
+
+export async function listStickers(sb: SB, bankId: string): Promise<Sticker[]> {
+  return must(await sb.from('stickers').select('*').eq('bank_id', bankId).order('created_at', { ascending: true }));
+}
+
+export async function addSticker(sb: SB, input: NewSticker): Promise<Sticker> {
+  const author_id = await myId(sb);
+  return must(await sb.from('stickers').insert({ ...input, author_id }).select('*').single());
+}
+
+export async function updateSticker(sb: SB, id: string, patch: Partial<Pick<Sticker, 'x' | 'y' | 'rotation' | 'scale' | 'page_key'>>): Promise<void> {
+  must(await sb.from('stickers').update(patch).eq('id', id));
+}
+
+export async function removeSticker(sb: SB, id: string): Promise<void> {
+  must(await sb.from('stickers').delete().eq('id', id));
 }

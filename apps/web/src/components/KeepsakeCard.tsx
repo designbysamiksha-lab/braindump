@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { eraKicker, isSealedCapsule, stubDate, type Keepsake } from '@memory-bank/core';
+import { eraKicker, isSealedCapsule, isVideoPath, stubDate, type Keepsake } from '@memory-bank/core';
 import { Icon, Stamp } from './Doodle';
 
 const PAPER: Record<string, string> = { cream: 'var(--ground)', tinted: 'var(--tint)', white: '#ffffff' };
@@ -66,17 +66,57 @@ export interface KeepsakeCardProps {
   k: Pick<
     Keepsake,
     'id' | 'format' | 'era' | 'title' | 'kicker' | 'big_text' | 'detail' | 'happened_on' | 'note' | 'paper' | 'wear' | 'stamp' | 'photo_paths' | 'opens_on' | 'faded'
-  >;
+  > &
+    Partial<Pick<Keepsake, 'song_title' | 'song_artist'>>;
   urls?: Record<string, string>;
   width?: number;
   style?: CSSProperties;
+  /** Which photo of a polaroid stack is on top. */
+  photoIndex?: number;
+  /** Show video controls (the keepsake page); elsewhere a video is a still with a play mark. */
+  playable?: boolean;
+}
+
+/** Default size of each format, shared with the back so both faces match. */
+export const CARD_WIDTH: Record<string, number> = { polaroid: 180, postcard: 250, boarding_pass: 250, wristband: 270, song: 270, voice: 260, ticket: 270, time_capsule: 270 };
+
+/** Corner shape of each format, so the back matches the front. */
+export function cardRadius(format: string): number {
+  return format === 'polaroid' ? 0 : format === 'wristband' ? 26 : format === 'voice' ? 12 : format === 'postcard' ? 4 : 6;
+}
+
+function Vinyl({ size = 78 }: { size?: number }) {
+  return (
+    <svg viewBox="0 0 80 80" width={size} height={size} aria-hidden style={{ flexShrink: 0 }}>
+      <circle cx="40" cy="40" r="37" fill="var(--ink)" />
+      {[30, 24, 18].map((r) => (
+        <circle key={r} cx="40" cy="40" r={r} fill="none" stroke="var(--tint)" strokeOpacity={0.35} strokeWidth={1} />
+      ))}
+      <circle cx="40" cy="40" r="12" fill="var(--tint)" />
+      <circle cx="40" cy="40" r="2.5" fill="var(--ink)" />
+    </svg>
+  );
+}
+
+function Reel() {
+  return (
+    <svg viewBox="0 0 30 30" width={30} height={30} aria-hidden>
+      <circle cx="15" cy="15" r="13" fill="var(--ground)" stroke="var(--ink)" strokeWidth={2} />
+      <circle cx="15" cy="15" r="4" fill="none" stroke="var(--ink)" strokeWidth={2} />
+      {[0, 120, 240].map((a) => (
+        <line key={a} x1="15" y1="15" x2={15 + 9 * Math.cos((a * Math.PI) / 180)} y2={15 + 9 * Math.sin((a * Math.PI) / 180)} stroke="var(--ink)" strokeWidth={2} strokeLinecap="round" />
+      ))}
+    </svg>
+  );
 }
 
 /** The front of a keepsake, exactly as it appears in a bank (also used for downloads). */
-export function KeepsakeCard({ k, urls = {}, width, style }: KeepsakeCardProps) {
+export function KeepsakeCard({ k, urls = {}, width, style, photoIndex = 0, playable = false }: KeepsakeCardProps) {
   const paper = PAPER[k.paper] ?? PAPER.cream;
   const base: CSSProperties = { background: paper, border: '2px solid var(--ink)', color: 'var(--ink)', position: 'relative', ...wearStyle(k.wear) };
-  const photo = k.photo_paths[0] ? urls[k.photo_paths[0]] : undefined;
+  const shown = k.photo_paths.length ? k.photo_paths[((photoIndex % k.photo_paths.length) + k.photo_paths.length) % k.photo_paths.length] : undefined;
+  const photo = shown ? urls[shown] : undefined;
+  const isVideo = shown ? isVideoPath(shown) : false;
   const date = stubDate(k.happened_on);
   const look = eraLook(k.era);
   const kicker = eraKicker(k.era, (k.kicker || k.title).toUpperCase());
@@ -107,33 +147,96 @@ export function KeepsakeCard({ k, urls = {}, width, style }: KeepsakeCardProps) 
   }
 
   switch (k.format) {
-    case 'polaroid':
+    case 'polaroid': {
+      const many = k.photo_paths.length > 1;
+      const frame: CSSProperties = { position: 'absolute', inset: 0, background: paper, border: '2px solid var(--ink)' };
       return wrap(
-        <div style={{ ...base, padding: '8px 8px 10px', display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <div style={{ aspectRatio: '1 / 1', border: '2px solid var(--ink)', background: 'var(--tint)', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            {photo ? <img src={photo} alt={k.title} draggable={false} style={{ width: '100%', height: '100%', objectFit: 'cover' }} crossOrigin="anonymous" /> : <Icon name="photo" size={36} />}
+        <div style={{ position: 'relative', isolation: 'isolate' }}>
+          {many && <span aria-hidden style={{ ...frame, transform: 'rotate(4deg) translate(6px, 2px)', zIndex: -1 }} />}
+          {k.photo_paths.length > 2 && <span aria-hidden style={{ ...frame, transform: 'rotate(-3.5deg) translate(-5px, 3px)', zIndex: -2 }} />}
+          <div style={{ ...base, padding: '8px 8px 10px', display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <div style={{ aspectRatio: '1 / 1', border: '2px solid var(--ink)', background: 'var(--tint)', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
+              {photo && isVideo ? (
+                <>
+                  <video
+                    src={playable ? photo : `${photo}#t=0.1`}
+                    controls={playable}
+                    playsInline
+                    preload="metadata"
+                    muted={!playable}
+                    onClick={(e) => playable && e.stopPropagation()}
+                    style={{ width: '100%', height: '100%', objectFit: 'cover', pointerEvents: playable ? 'auto' : 'none' }}
+                  />
+                  {!playable && (
+                    <span aria-hidden style={{ position: 'absolute', width: 40, height: 40, borderRadius: '50%', background: 'var(--ground)', border: '2px solid var(--ink)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      <Icon name="play" size={18} />
+                    </span>
+                  )}
+                </>
+              ) : photo ? (
+                <img src={photo} alt={k.title} draggable={false} style={{ width: '100%', height: '100%', objectFit: 'cover' }} crossOrigin="anonymous" />
+              ) : (
+                <Icon name="photo" size={36} />
+              )}
+            </div>
+            {/* the caption sits under the photo and the frame grows with it, like writing on a real polaroid */}
+            <span style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
+              <span className="hand" style={{ fontSize: 17, lineHeight: 1.15, minHeight: 20, padding: '0 2px', overflowWrap: 'anywhere', flex: 1 }}>{k.title}</span>
+              {many && <span className="mono" style={{ fontSize: 10, flexShrink: 0 }}>{(((photoIndex % k.photo_paths.length) + k.photo_paths.length) % k.photo_paths.length) + 1}/{k.photo_paths.length}</span>}
+            </span>
+            <span className="tape" />
           </div>
-          {/* the caption sits under the photo and the frame grows with it, like writing on a real polaroid */}
-          <span className="hand" style={{ fontSize: 17, lineHeight: 1.15, minHeight: 20, padding: '0 2px', overflowWrap: 'anywhere' }}>{k.title}</span>
-          <span className="tape" />
         </div>,
-        180,
+        CARD_WIDTH.polaroid,
       );
+    }
     case 'postcard':
       return wrap(
-        <div style={{ ...base, borderRadius: 4, padding: 12, display: 'flex', flexDirection: 'column', gap: 6, minHeight: 120, ...look.box }}>
+        <div style={{ ...base, borderRadius: 4, padding: 12, display: 'flex', flexDirection: 'column', gap: 4, minHeight: 120, ...look.box }}>
           {look.decor}
-          <div className="row between" style={{ alignItems: 'flex-start' }}>
-            <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: 1.5 }}>POSTCARD · {kicker}</span>
-            <span style={{ width: 30, height: 34, border: '2px dashed var(--ink)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', flexShrink: 0 }}>
-              {photo ? <img src={photo} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'cover' }} crossOrigin="anonymous" /> : <Icon name="photo" size={18} />}
+          <div className="row between" style={{ alignItems: 'flex-start', gap: 8 }}>
+            <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: 1.5, overflowWrap: 'anywhere' }}>POSTCARD{k.kicker ? ` · ${kicker}` : ''}</span>
+            <span aria-hidden style={{ width: 38, height: 42, border: '2px dashed var(--ink)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              {k.stamp ? <Stamp name={k.stamp} size={30} /> : null}
             </span>
           </div>
-          <span className="hand" style={{ fontSize: 19 }}>{k.note || k.title}</span>
+          {k.big_text && <span style={{ fontWeight: 800, letterSpacing: 1.5, ...look.big, fontSize: 15 }}>{k.big_text}</span>}
+          <span className="hand" style={{ fontSize: 24, lineHeight: 1.05, overflowWrap: 'anywhere' }}>{k.title}</span>
           <span className="mono muted" style={{ fontSize: 11 }}>{date}</span>
-          {stamp}
         </div>,
-        240,
+        CARD_WIDTH.postcard,
+      );
+    case 'song':
+      return wrap(
+        <div style={{ ...base, borderRadius: 6, display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px 12px 12px', minHeight: 104, ...look.box, outline: 'none' }}>
+          {look.decor}
+          <Vinyl />
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0, flex: 1 }}>
+            <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: 1.5, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{eraKicker(k.era, 'NOW PLAYING')}</span>
+            <span style={{ fontWeight: 800, lineHeight: 1.05, overflowWrap: 'anywhere', ...look.big, fontSize: 20 }}>{k.song_title || 'Song title'}</span>
+            {k.song_artist && <span style={{ fontSize: 13, fontWeight: 600 }}>{k.song_artist}</span>}
+            <span className="hand" style={{ fontSize: 16, lineHeight: 1.1 }}>{k.title}</span>
+          </div>
+        </div>,
+        CARD_WIDTH.song,
+      );
+    case 'voice':
+      return wrap(
+        <div style={{ ...base, borderRadius: 12, padding: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div style={{ background: 'var(--tint)', border: '2px solid var(--ink)', borderRadius: 6, padding: '6px 10px', display: 'flex', flexDirection: 'column', gap: 1 }}>
+            <span className="row between" style={{ fontSize: 10, fontWeight: 800, letterSpacing: 1.5 }}>
+              <span>SIDE A</span>
+              <span className="mono" style={{ fontWeight: 400 }}>{date}</span>
+            </span>
+            <span className="hand" style={{ fontSize: 20, lineHeight: 1.1, overflowWrap: 'anywhere' }}>{k.title}</span>
+          </div>
+          <div style={{ margin: '0 22px', border: '2px solid var(--ink)', borderRadius: 18, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 12px', background: 'var(--card)' }}>
+            <Reel />
+            <span aria-hidden style={{ flex: 1, height: 12, margin: '0 8px', borderTop: '2px solid var(--ink)', borderBottom: '2px solid var(--ink)', opacity: 0.5 }} />
+            <Reel />
+          </div>
+        </div>,
+        CARD_WIDTH.voice,
       );
     case 'boarding_pass':
       return wrap(
@@ -146,7 +249,7 @@ export function KeepsakeCard({ k, urls = {}, width, style }: KeepsakeCardProps) 
           <div className="mono muted" style={{ padding: '0 10px 10px', fontSize: 11 }}>{[date, k.detail].filter(Boolean).join(' · ').toUpperCase()}</div>
           {stamp}
         </div>,
-        250,
+        CARD_WIDTH.boarding_pass,
       );
     case 'wristband':
       return wrap(

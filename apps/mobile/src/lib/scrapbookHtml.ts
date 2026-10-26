@@ -40,13 +40,18 @@ function bankArt(bank: Bank, w: number) {
 function card(k: Keepsake, urls: Record<string, string>, w: number) {
   const date = stubDate(k.happened_on);
   const kicker = esc((k.kicker || k.title).toUpperCase());
-  const photo = k.photo_paths[0] ? urls[k.photo_paths[0]] : '';
+  const first = k.photo_paths.find((p) => !/\.(mp4|mov|webm|m4v|3gp)$/i.test(p));
+  const photo = first ? urls[first] : '';
   const box = `background:var(--paper);border:2px solid var(--ink);color:var(--ink);width:${w}px;`;
   switch (k.format) {
     case 'polaroid':
       return `<div style="${box}padding:6px 6px 28px;position:relative"><div style="aspect-ratio:1;border:2px solid var(--ink);background:var(--tint);${photo ? `background-image:url('${photo}');background-size:cover;background-position:center` : ''}"></div><div class="hand" style="position:absolute;left:8px;bottom:4px;font-size:15px">${esc(k.title)}</div></div>`;
     case 'postcard':
-      return `<div style="${box}padding:10px;border-radius:4px"><div style="font-size:9px;font-weight:800;letter-spacing:1.5px">POSTCARD · ${kicker}</div><div class="hand" style="font-size:16px;margin:6px 0">${esc(k.note || k.title)}</div><div class="mono">${date}</div></div>`;
+      return `<div style="${box}padding:10px;border-radius:4px"><div style="font-size:9px;font-weight:800;letter-spacing:1.5px">POSTCARD${k.kicker ? ' · ' + esc(k.kicker.toUpperCase()) : ''}</div>${k.big_text ? `<div style="font-size:12px;font-weight:800;margin-top:4px">${esc(k.big_text)}</div>` : ''}<div class="hand" style="font-size:18px;margin:4px 0">${esc(k.title)}</div><div class="mono">${date}</div></div>`;
+    case 'song':
+      return `<div style="${box}padding:10px;border-radius:6px;display:flex;gap:10px;align-items:center"><span style="width:54px;height:54px;border-radius:50%;background:var(--ink);box-shadow:inset 0 0 0 18px var(--ink),inset 0 0 0 27px var(--tint);flex-shrink:0"></span><div><div style="font-size:9px;font-weight:800;letter-spacing:1.5px">NOW PLAYING</div><div style="font-size:17px;font-weight:800">${esc(k.song_title ?? '')}</div>${k.song_artist ? `<div style="font-size:11px">${esc(k.song_artist)}</div>` : ''}<div class="hand">${esc(k.title)}</div></div></div>`;
+    case 'voice':
+      return `<div style="${box}padding:8px;border-radius:12px"><div style="background:var(--tint);border:2px solid var(--ink);border-radius:6px;padding:4px 8px"><div style="font-size:9px;font-weight:800;letter-spacing:1.5px">SIDE A · ${date}</div><div class="hand" style="font-size:17px">${esc(k.title)}</div></div><div style="margin:8px 18px 0;height:30px;border:2px solid var(--ink);border-radius:15px"></div></div>`;
     case 'boarding_pass':
       return `<div style="${box}border-radius:6px;overflow:hidden"><div style="background:var(--ink);color:${paper.ground};padding:5px 8px;font-size:9px;font-weight:800;letter-spacing:1.5px">BOARDING PASS · ${kicker}</div><div style="padding:6px 8px 0;font-size:22px;font-weight:800">${esc(k.big_text)}</div><div class="mono" style="padding:0 8px 8px">${date}${k.detail ? ' · ' + esc(k.detail.toUpperCase()) : ''}</div></div>`;
     case 'wristband':
@@ -67,7 +72,7 @@ export function scrapbookHtml(bank: Bank, keepsakes: Keepsake[], names: Record<s
       (pg) => `<section class="page leaf"><div class="spine"></div><div class="mono">${pg.label}</div>${pg.items
         .map(
           (k, j) =>
-            `<div class="item" style="flex-direction:${j % 2 ? 'row-reverse' : 'row'}"><div style="transform:rotate(${j % 2 ? 2 : -2}deg)">${card(k, urls, cardW)}</div><div class="side"><span class="tag">${esc(names[k.author_id ?? ''] ?? 'Someone')}</span>${k.note ? `<div class="hand">${esc(k.note)}</div>` : ''}${k.song_title ? `<div class="small">♪ ${esc(k.song_title)}${k.song_artist ? ' · ' + esc(k.song_artist) : ''}</div>` : ''}</div></div>`,
+            `<div class="item" style="flex-direction:${j % 2 ? 'row-reverse' : 'row'}"><div style="transform:rotate(${j % 2 ? 2 : -2}deg)">${card(k, urls, cardW)}</div><div class="side"><span class="tag">${esc(names[k.author_id ?? ''] ?? 'Someone')}</span>${k.note ? `<div class="hand">“${esc(k.note)}”</div>` : ''}${k.song_title && k.format !== 'song' ? `<div class="small">♪ ${esc(k.song_title)}${k.song_artist ? ' · ' + esc(k.song_artist) : ''}</div>` : ''}</div></div>`,
         )
         .join('')}<div class="mono foot">${monthYear(pg.items[0].happened_on)} · ${esc(bank.name)}</div></section>`,
     )
