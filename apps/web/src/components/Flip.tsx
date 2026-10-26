@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { isSealedCapsule, stubDate } from '@memory-bank/core';
 import { KeepsakeCard, cardRadius, type KeepsakeCardProps } from './KeepsakeCard';
 
@@ -12,11 +12,45 @@ function quoteSize(text: string, format: string): number {
   return format === 'polaroid' ? Math.min(base, 20) : base;
 }
 
+/**
+ * Shrinks the text until it fits its box, so a long quote on a short ticket never gets cut off.
+ * Re-checks when the card resizes or the handwriting font finishes loading.
+ */
+function useFitText(start: number, deps: unknown[]) {
+  const box = useRef<HTMLSpanElement>(null);
+  const text = useRef<HTMLSpanElement>(null);
+  const [size, setSize] = useState(start);
+
+  useLayoutEffect(() => {
+    const fit = () => {
+      const b = box.current;
+      const t = text.current;
+      if (!b || !t) return;
+      let s = start;
+      t.style.fontSize = `${s}px`;
+      while (s > 10 && (t.scrollHeight > b.clientHeight + 1 || t.scrollWidth > b.clientWidth + 1)) {
+        s -= 1;
+        t.style.fontSize = `${s}px`;
+      }
+      setSize(s);
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    if (box.current) ro.observe(box.current);
+    document.fonts?.ready.then(fit).catch(() => {});
+    return () => ro.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [start, ...deps]);
+
+  return { box, text, size };
+}
+
 /** The back of a keepsake: the same paper, size and corners as the front, with one quote. */
 export function KeepsakeBack({ k, author, footer }: { k: KeepsakeCardProps['k']; author?: string; footer?: ReactNode }) {
   const sealed = isSealedCapsule(k);
   const quote = k.note.trim();
   const band = k.format === 'wristband';
+  const fit = useFitText(quote && !sealed ? quoteSize(quote, k.format) : 16, [quote, k.format, sealed]);
   const style: CSSProperties = {
     position: 'absolute',
     inset: 0,
@@ -41,22 +75,33 @@ export function KeepsakeBack({ k, author, footer }: { k: KeepsakeCardProps['k'];
         </span>
       )}
       <span
-        className="hand"
+        ref={fit.box}
         style={{
           flex: 1,
           display: 'flex',
           alignItems: 'center',
           justifyContent: band ? 'flex-start' : 'center',
-          textAlign: band ? 'left' : 'center',
-          fontSize: quote && !sealed ? quoteSize(quote, k.format) : 16,
-          lineHeight: 1.15,
-          overflowWrap: 'anywhere',
-          opacity: quote && !sealed ? 1 : 0.6,
           minHeight: 0,
+          minWidth: 0,
           overflow: 'hidden',
         }}
       >
-        {sealed ? `sealed until ${k.opens_on}` : quote ? `“${quote}”` : 'nothing written on the back… yet'}
+        <span
+          ref={fit.text}
+          className="hand"
+          style={{
+            display: 'block',
+            maxHeight: '100%',
+            width: '100%',
+            textAlign: band ? 'left' : 'center',
+            fontSize: fit.size,
+            lineHeight: 1.12,
+            overflowWrap: 'anywhere',
+            opacity: quote && !sealed ? 1 : 0.6,
+          }}
+        >
+          {sealed ? `sealed until ${k.opens_on}` : quote ? `“${quote}”` : 'nothing written on the back… yet'}
+        </span>
       </span>
       {(author || footer) && (
         <span className="row between" style={{ fontSize: 11, fontWeight: 700, gap: 8, flexShrink: 0 }}>

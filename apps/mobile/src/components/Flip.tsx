@@ -46,6 +46,9 @@ export function KeepsakeBack({ k, author, footer }: { k: Card; author?: string; 
       )}
       <View style={{ flex: 1, justifyContent: 'center', overflow: 'hidden' }}>
         <Text
+          adjustsFontSizeToFit
+          minimumFontScale={0.45}
+          numberOfLines={band ? 2 : k.format === 'polaroid' ? 8 : 4}
           style={{
             fontFamily: F.hand,
             fontSize: quote && !sealed ? quoteSize(quote, k.format) : 15,

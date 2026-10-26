@@ -193,7 +193,7 @@ export function initials(name: string | null | undefined): string {
 }
 
 /** The back of every keepsake holds one short quote. */
-export const QUOTE_MAX = 200;
+export const QUOTE_MAX = 120;
 
 /** A polaroid holds a small stack of photos, or one video. */
 export const POLAROID_MAX_PHOTOS = 4;
