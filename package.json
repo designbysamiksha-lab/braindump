@@ -1,0 +1,19 @@
+{
+  "name": "memory-bank",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "web": "npm run dev -w web",
+    "web:build": "npm run build -w web",
+    "mobile": "npm run start -w mobile",
+    "typecheck": "npm run typecheck -w @memory-bank/core && npm run typecheck -w mobile && npm run build -w web"
+  },
+  "overrides": {
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  }
+}

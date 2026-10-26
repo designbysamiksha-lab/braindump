@@ -1,0 +1,51 @@
+{
+  "expo": {
+    "name": "Memory Bank",
+    "slug": "memory-bank",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.memorybank.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#2340A8",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.memorybank.app"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      "expo-sqlite",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Record voice notes for your keepsakes."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Add photos and videos to your keepsakes."
+        }
+      ],
+      "expo-sharing",
+      "expo-font"
+    ],
+    "scheme": "memorybank",
+    "backgroundColor": "#F5EFE3",
+    "splash": {
+      "backgroundColor": "#2340A8"
+    }
+  }
+}
