@@ -6,7 +6,7 @@ export function Layout() {
     <div className="shell">
       <aside className="side" aria-label="Main">
         <Link to="/" className="brand">
-          <BankArt kind="shoebox" cover="heart" width={44} height={30} />
+          <BankArt kind="shoebox" cover="heart" width={44} height={30} style={{ transform: "translateY(-3px)", flexShrink: 0 }} />
           Memory Bank
         </Link>
         <NavLink to="/" end className="navlink">
