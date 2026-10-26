@@ -38,7 +38,7 @@ export function Shelf() {
     <div className="page stack" style={{ gap: 18 }}>
       <header className="row between" style={{ alignItems: 'flex-start' }}>
         <div className="stack" style={{ gap: 2 }}>
-          <span className="hand">hi {data?.me.display_name?.toLowerCase() ?? 'there'}, admit one more?</span>
+          <span className="hand">hi {data?.me.display_name?.toLowerCase() ?? 'there'}, what never expires?</span>
           <h1>Your memory banks</h1>
         </div>
         <Cat banks={bankInfo} />

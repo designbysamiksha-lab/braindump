@@ -29,11 +29,9 @@ export function SignIn() {
       <div className="stack" style={{ width: 'min(100%, 420px)', alignItems: 'center', ['--ground' as string]: '#F5EFE3' }}>
         <span className="mono">MEMORY BANK · NO. 0001</span>
         <h1 style={{ fontSize: 60, textAlign: 'center', lineHeight: 0.92 }}>
-          ADMIT
+          VALID
           <br />
-          ONE
-          <br />
-          MORE
+          FOREVER
         </h1>
         <svg viewBox={CAT.viewBox} width={150} height={130} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden style={{ ['--ground' as string]: 'var(--ink)' }}>
           <Shapes shapes={CAT.head} />

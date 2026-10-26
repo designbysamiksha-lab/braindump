@@ -35,7 +35,7 @@ export function SignIn() {
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={{ padding: 24, gap: 16, alignItems: 'center' }} keyboardShouldPersistTaps="handled">
           <Text style={{ fontFamily: F.mono, fontSize: 12, color: paper.ground, letterSpacing: 2 }}>MEMORY BANK · NO. 0001</Text>
-          <Text style={{ fontFamily: F.bold, fontSize: 56, lineHeight: 54, color: paper.ground, textAlign: 'center' }}>{'ADMIT\nONE\nMORE'}</Text>
+          <Text style={{ fontFamily: F.bold, fontSize: 56, lineHeight: 54, color: paper.ground, textAlign: 'center' }}>{'VALID\nFOREVER'}</Text>
           <Svg width={140} height={122} viewBox={CAT.viewBox}>
             <Shapes shapes={CAT.head} colors={cream} />
             <Shapes shapes={CAT.box.map((s) => ({ ...s, fill: 'ink' as const }))} colors={cream} />

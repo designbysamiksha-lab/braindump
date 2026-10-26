@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Image, Linking, Pressable, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
-import { STAMPS, api, editWindow, isSealedCapsule, songSearchUrl, timeAgo, type Layer } from '@memory-bank/core';
+import { STAMPS, api, backPhotos, editWindow, isSealedCapsule, songSearchUrl, timeAgo, type Layer } from '@memory-bank/core';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';
 import { errorText, extOf, readLocalFile, useLoad, useSignedUrls } from '@/lib/hooks';
@@ -79,9 +79,9 @@ export default function KeepsakeScreen() {
                 <AudioButton src={urls[k.voice_path]} seed={k.id} />
               </Row>
             ) : null}
-            {k.photo_paths.length > 1 ? (
+            {backPhotos(k).length > 0 ? (
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                {k.photo_paths.slice(1).map((p) => (urls[p] ? <Image key={p} source={{ uri: urls[p] }} style={{ width: 96, height: 96, borderRadius: 8 }} /> : null))}
+                {backPhotos(k).map((p) => (urls[p] ? <Image key={p} source={{ uri: urls[p] }} style={{ width: 96, height: 96, borderRadius: 8 }} /> : null))}
               </View>
             ) : null}
             {k.note ? (

@@ -33,7 +33,7 @@ export default function Shelf() {
       <Screen>
         <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start', paddingTop: 12 }}>
           <View style={{ flex: 1 }}>
-            <T v="hand">hi {data?.me.display_name?.toLowerCase() ?? 'there'}, admit one more?</T>
+            <T v="hand">hi {data?.me.display_name?.toLowerCase() ?? 'there'}, what never expires?</T>
             <T v="h1">Your memory banks</T>
           </View>
           <Cat banks={info} />

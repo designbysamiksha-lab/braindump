@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { STAMPS, api, editWindow, isSealedCapsule, songSearchUrl, timeAgo, type Layer } from '@memory-bank/core';
+import { STAMPS, api, backPhotos, editWindow, isSealedCapsule, songSearchUrl, timeAgo, type Layer } from '@memory-bank/core';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../lib/auth';
 import { errorText, useLoad, useSignedUrls } from '../lib/hooks';
@@ -75,9 +75,9 @@ export function KeepsakePage() {
               <AudioButton src={urls[k.voice_path]} seed={k.id} />
             </div>
           )}
-          {k.photo_paths.length > 1 && (
+          {backPhotos(k).length > 0 && (
             <div className="grid3">
-              {k.photo_paths.slice(1).map((p) => (
+              {backPhotos(k).map((p) => (
                 <Media key={p} path={p} url={urls[p]} />
               ))}
             </div>
@@ -86,7 +86,7 @@ export function KeepsakePage() {
           {layers.map((l) => (
             <LayerRow key={l.id} layer={l} name={names[l.author_id ?? ''] ?? 'Someone'} url={l.media_path ? urls[l.media_path] : undefined} />
           ))}
-          {!k.song_title && !k.voice_path && !k.note && !layers.length && <span className="hand muted">the back is blank… add the first line</span>}
+          {!k.song_title && !k.voice_path && !k.note && !backPhotos(k).length && !layers.length && <span className="hand muted">the back is blank… add the first line</span>}
         </section>
       )}
 

@@ -90,7 +90,7 @@ export function KeepsakeEditor({ bankId, keepsakeId }: { bankId?: string; keepsa
         photos.map(async (p) => api.uploadMedia(supabase, bank.id, await readLocalFile(p.uri), extOf(p.uri, p.type.startsWith('video') ? 'mp4' : 'jpg'), p.type)),
       );
       const voicePath = voice ? await api.uploadMedia(supabase, bank.id, await readLocalFile(voice), extOf(voice, 'm4a'), 'audio/mp4') : draft.voice_path;
-      const body: KeepsakeDraft = { ...draft, title: draft.title.trim() || 'A little moment', photo_paths: [...uploaded, ...draft.photo_paths], voice_path: voicePath };
+      const body: KeepsakeDraft = { ...draft, title: draft.title.trim() || 'A little moment', photo_paths: [...draft.photo_paths, ...uploaded], voice_path: voicePath };
       const saved = editing && keepsakeId ? await api.updateKeepsake(supabase, keepsakeId, body) : await api.createKeepsake(supabase, body);
       router.replace(`/keepsake/${saved.id}`);
     } catch (e) {

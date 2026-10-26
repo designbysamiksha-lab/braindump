@@ -90,7 +90,7 @@ export function CreateKeepsake() {
       const body: KeepsakeDraft = {
         ...draft,
         title: draft.title.trim() || 'A little moment',
-        photo_paths: [...uploaded, ...draft.photo_paths],
+        photo_paths: [...draft.photo_paths, ...uploaded],
         voice_path: voicePath,
       };
       const saved = editing && keepsakeId ? await api.updateKeepsake(supabase, keepsakeId, body) : await api.createKeepsake(supabase, body);

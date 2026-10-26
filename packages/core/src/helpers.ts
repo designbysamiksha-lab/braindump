@@ -189,3 +189,8 @@ export function songSearchUrl(title: string, artist?: string | null): string {
 export function initials(name: string | null | undefined): string {
   return (name || '?').trim().charAt(0).toUpperCase() || '?';
 }
+
+/** Only polaroids and postcards show a photo on the front, so every other photo belongs on the back. */
+export function backPhotos(k: { format: string; photo_paths: string[] }): string[] {
+  return k.format === 'polaroid' || k.format === 'postcard' ? k.photo_paths.slice(1) : k.photo_paths;
+}
